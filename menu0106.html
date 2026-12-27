@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陶板屋 950～1,050 元自由配餐計算機（含庫洛米聯名）</title>
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --surface: #ffffff;
+      --surface-soft: #fcfaf7;
+      --border: #e6dfd5;
+      --text: #2b2420;
+      --muted: #726760;
+      --tokiya: #9e2a2b;
+      --tokiya-soft: #fdf2f2;
+      --kuromi: #6d28d9;
+      --kuromi-soft: #f5f0ff;
+      --kuromi-border: #d8c4fc;
+      --ok: #15803d;
+      --ok-soft: #ecfdf3;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --shadow: 0 6px 20px rgba(43, 36, 32, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.5;
+      padding-bottom: 110px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2b1d2e 0%, #4c1d57 52%, #8b2635 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card-title .sub {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--tokiya);
+      background: var(--tokiya-soft);
+      color: var(--tokiya);
+    }
+
+    .btn.kuromi {
+      border-color: var(--kuromi-border);
+      background: var(--kuromi-soft);
+      color: var(--kuromi);
+    }
+
+    .btn.kuromi:hover:not(:disabled) {
+      background: #ebe0ff;
+    }
+
+    .btn.primary {
+      background: var(--tokiya);
+      border-color: var(--tokiya);
+      color: #fff;
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #7f1f20;
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .option {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .option:hover:not(.disabled) {
+      border-color: #c7b8a8;
+      transform: translateY(-1px);
+    }
+
+    .option.selected {
+      border-color: var(--tokiya);
+      background: var(--tokiya-soft);
+      box-shadow: 0 0 0 2px rgba(158, 42, 43, 0.12);
+    }
+
+    .option.kuromi-item {
+      border-color: var(--kuromi-border);
+    }
+
+    .option.kuromi-item.selected {
+      border-color: var(--kuromi);
+      background: var(--kuromi-soft);
+      box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.15);
+    }
+
+    .option.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #f4f2ef;
+    }
+
+    .option-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .option-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .option-price {
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      color: var(--tokiya);
+    }
+
+    .option.kuromi-item .option-price {
+      color: var(--kuromi);
+    }
+
+    .option-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .tag-kuromi {
+      background: #ede9fe;
+      color: var(--kuromi);
+    }
+
+    .tag-new {
+      background: #fee2e2;
+      color: var(--tokiya);
+    }
+
+    .tag-over {
+      background: #fee2e2;
+      color: var(--err);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Sticky summary sidebar */
+    .sidebar {
+      position: sticky;
+      top: 16px;
+    }
+
+    .status-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .status-low {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #fde68a;
+    }
+
+    .status-high {
+      background: var(--err-soft);
+      color: var(--err);
+      border-color: #fecaca;
+    }
+
+    .meter-wrap {
+      margin: 12px 0 16px;
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meter-track {
+      position: relative;
+      height: 12px;
+      background: #ece7df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%; /* 950 on 800..1100 scale */
+      width: 33.33%; /* 950..1050 */
+      background: rgba(21, 128, 61, 0.22);
+      border-left: 1.5px dashed rgba(21, 128, 61, 0.6);
+      border-right: 1.5px dashed rgba(21, 128, 61, 0.6);
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .price-rows {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+    }
+
+    .price-row.total {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .summary-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+      font-size: 0.85rem;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dotted #ebe5dc;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-row input {
+      accent-color: var(--tokiya);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+
+    .kuromi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .kuromi-pill.yes {
+      background: var(--kuromi-soft);
+      color: var(--kuromi);
+      border: 1px solid var(--kuromi-border);
+    }
+
+    .kuromi-pill.no {
+      background: #f3f0eb;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2b2420;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .mobile-bar {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: static;
+      }
+      .mobile-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border);
+        padding: 10px 16px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        z-index: 50;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>陶板屋 950～1,050 元自由配餐計算機</h1>
+      <p>依據陶板屋官網菜單製作，所有品項一律含 10% 服務費計算，輕鬆搭出剛好的千元組合！</p>
+      <div class="badges">
+        <span class="badge">🎯 預算區間：950 ～ 1,050 元（含 10% 服務費）</span>
+        <span class="badge">😈 含 Kuromi 聯名餐點＆周邊（活動至 2027/01/24）</span>
+        <span class="badge">📋 一鍵複製點餐明細</span>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ 快速套用推薦組合</span>
+        <span class="sub">一鍵帶入或隨機幫你配</span>
+      </div>
+      <div class="presets-bar" id="presetsBar"></div>
+    </div>
+
+    <div class="layout">
+      <main>
+        <section class="card">
+          <div class="card-title">
+            <span>1. 選擇基本套餐（必選）</span>
+            <span class="sub">皆含 7 道和風料理</span>
+          </div>
+          <div class="option-grid" id="setOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>2. 主餐選擇（擇一）</span>
+            <span class="sub">可維持免加價或升級主餐</span>
+          </div>
+          <div class="option-grid" id="mainOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>3. 前菜選擇（擇一）</span>
+            <span class="sub">可加價升級章魚燒</span>
+          </div>
+          <div class="option-grid" id="appOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>4. 甜點選擇（擇一）</span>
+            <span class="sub">可加價升級 Kuromi 聯名甜點</span>
+          </div>
+          <div class="option-grid" id="dessertOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>5. 飲品選擇（擇一）</span>
+            <span class="sub">可加價升級 Kuromi 聯名飲品</span>
+          </div>
+          <div class="option-grid" id="drinkOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>6. 額外單點（可複選）</span>
+            <span class="sub">內用單點品項，皆另計 10% 服務費</span>
+          </div>
+          <div class="option-grid" id="singleOptions"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>7. 😈 Kuromi 限量周邊加購（可複選）</span>
+            <span class="sub">本計算機統一以含 10% 服務費估算</span>
+          </div>
+          <div class="option-grid" id="merchOptions"></div>
+        </section>
+      </main>
+
+      <aside class="sidebar" id="summarySection">
+        <div class="card">
+          <div class="card-title">
+            <span>🧾 我的搭配明細</span>
+            <button class="btn" style="padding:4px 10px;font-size:0.78rem;" onclick="resetAll()">重設</button>
+          </div>
+
+          <div id="kuromiStatusPill" class="kuromi-pill no">不含庫洛米</div>
+          <div id="budgetStatus" class="status-box status-low">計算中...</div>
+
+          <div class="meter-wrap">
+            <div class="meter-labels">
+              <span>800</span>
+              <span style="color:var(--ok);font-weight:700;">950 ～ 1,050 達標區</span>
+              <span>1,100+</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-zone"></div>
+              <div id="meterFill" class="meter-fill"></div>
+            </div>
+          </div>
+
+          <ul class="summary-list" id="summaryList"></ul>
+
+          <div class="price-rows">
+            <div class="price-row">
+              <span>未稅小計</span>
+              <span id="subtotalText">728 元</span>
+            </div>
+            <div class="price-row">
+              <span>10% 服務費（四捨五入）</span>
+              <span id="serviceText">73 元</span>
+            </div>
+            <div class="price-row total">
+              <span>含服務費總計</span>
+              <span id="totalText">801 元</span>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>🔒 嚴格限制不超過 1,050 元</span>
+            <input type="checkbox" id="strictCap" checked onchange="render()" />
+          </label>
+
+          <input type="text" id="personName" class="name-input" placeholder="你的名字／備註（選填，複製清單用）" />
+
+          <button id="copyBtn" class="btn primary" onclick="copyOrder()">📋 複製我的點餐清單</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      資料來源：陶板屋官網（tokiya.com.tw）｜實際菜色供應與結帳金額以現場門市公告為準。
+    </footer>
+  </div>
+
+  <div class="mobile-bar">
+    <div>
+      <div style="font-size:0.75rem;color:var(--muted);" id="mobileStatus">未滿 950 元</div>
+      <div style="font-size:1.15rem;font-weight:800;" id="mobileTotal">801 元</div>
+    </div>
+    <button class="btn primary" style="width:auto;padding:9px 16px;" onclick="document.getElementById('summarySection').scrollIntoView({behavior:'smooth'})">查看明細／複製</button>
+  </div>
+
+  <div class="toast" id="toast">已複製點餐清單！</div>
+
+  <script>
+    const MIN_BUDGET = 950;
+    const MAX_BUDGET = 1050;
+    const TARGET = 1000;
+
+    const DATA = {
+      sets: [
+        { id: 'set_regular', name: '和風洋食料理套餐', price: 728, desc: '沙拉、前菜、湯品、主餐、和食、甜點、飲品共 7 道' },
+        { id: 'set_veg', name: '蔬食套餐', price: 728, desc: '鍋邊素／蛋奶素／五辛素（需前一日預約）' }
+      ],
+      mains: [
+        { id: 'main_base', name: '免加價經典主餐', price: 0, desc: '香蒜瓦片牛排／巨串炙烤骰子牛／酥烤魚排X蔥鹽骰子牛／迷迭香烤半雞／和牛漢堡排X骰子牛／蜜蘋薑汁燒豚排' },
+        { id: 'main_duck', name: '焦糖鳳梨酥烤鴨胸', price: 88, isNew: true, desc: '主餐升級加價' },
+        { id: 'main_pepper', name: '激量黑胡椒法蘭克牛排', price: 128, desc: '主餐升級加價' },
+        { id: 'main_shrimp', name: '大盛蝦拼·法蘭克牛排佐甜椒醬', price: 148, isNew: true, desc: '海陸主餐升級加價' },
+        { id: 'main_filet', name: '半熟炸蛋菲力佐黛安娜蘑菇醬', price: 168, isNew: true, desc: '頂級主餐升級加價' }
+      ],
+      apps: [
+        { id: 'app_base', name: '一般前菜', price: 0, desc: '套餐內免加價前菜' },
+        { id: 'app_tako', name: '跳舞的章魚燒', price: 39, desc: '前菜升級加價' }
+      ],
+      desserts: [
+        { id: 'des_base', name: '一般甜點', price: 0, desc: '套餐內免加價甜點' },
+        { id: 'des_kuromi', name: 'Kuromi 小惡魔布朗尼聖代杯', price: 59, isKuromi: true, desc: '附專屬插卡＋限量主題透卡乙張' }
+      ],
+      drinks: [
+        { id: 'drk_base', name: '一般飲品', price: 0, desc: '套餐內免加價飲品' },
+        { id: 'drk_kuromi', name: '淘氣 Kuromi 藍莓乳酸氣泡飲', price: 29, isKuromi: true, desc: '附專屬插卡＋限量主題透卡乙張' }
+      ],
+      singles: [
+        { id: 's_side', name: '單點一般附餐', price: 130, desc: '沙拉／一般前菜／湯品／甜點／飲品任選' },
+        { id: 's_rice', name: '單點和食', price: 150, desc: '蒲燒鰻魚飯／黑咖哩豚肉麵包佐酸奶醬' },
+        { id: 's_tako', name: '單點跳舞的章魚燒', price: 169, desc: '額外單點一份' }
+      ],
+      merches: [
+        { id: 'm_cup', name: 'Kuromi 淘氣樂園飲料提袋', price: 79, isKuromi: true, desc: '黑粉配色限量周邊' },
+        { id: 'm_bag_p', name: 'Kuromi 紫色淘氣帆布袋', price: 179, isKuromi: true, desc: '限量手提帆布袋' },
+        { id: 'm_bag_pk', name: 'Kuromi 粉紅樂園帆布袋', price: 179, isKuromi: true, desc: '限量手提帆布袋' }
+      ]
+    };
+
+    const PRESETS = [
+      { label: '😈 帆布袋最簡配 (998)', kuromi: true, state: { set: 'set_regular', main: 'main_base', app: 'app_base', dessert: 'des_base', drink: 'drk_base', singles: {}, merches: { m_bag_p: 1 } } },
+      { label: '😈 海陸升級＋氣泡飲 (996)', kuromi: true, state: { set: 'set_regular', main: 'main_shrimp', app: 'app_base', dessert: 'des_base', drink: 'drk_kuromi', singles: {}, merches: {} } },
+      { label: '😈 鴨胸＋聖代＋氣泡飲 (994)', kuromi: true, state: { set: 'set_regular', main: 'main_duck', app: 'app_base', dessert: 'des_kuromi', drink: 'drk_kuromi', singles: {}, merches: {} } },
+      { label: '😈 鴨胸＋飲料提袋 (985)', kuromi: true, state: { set: 'set_regular', main: 'main_duck', app: 'app_base', dessert: 'des_base', drink: 'drk_base', singles: {}, merches: { m_cup: 1 } } },
+      { label: '🥩 海陸＋章魚燒 (1,007)', kuromi: false, state: { set: 'set_regular', main: 'main_shrimp', app: 'app_tako', dessert: 'des_base', drink: 'drk_base', singles: {}, merches: {} } },
+      { label: '🥩 單升級菲力 (986)', kuromi: false, state: { set: 'set_regular', main: 'main_filet', app: 'app_base', dessert: 'des_base', drink: 'drk_base', singles: {}, merches: {} } },
+      { label: '🍚 章魚燒＋單點和食 (1,009)', kuromi: false, state: { set: 'set_regular', main: 'main_base', app: 'app_tako', dessert: 'des_base', drink: 'drk_base', singles: { s_rice: 1 }, merches: {} } }
+    ];
+
+    let state = {
+      set: 'set_regular',
+      main: 'main_base',
+      app: 'app_base',
+      dessert: 'des_base',
+      drink: 'drk_base',
+      singles: {},
+      merches: {}
+    };
+
+    function calcWith(testState) {
+      let sub = 0;
+      const setObj = DATA.sets.find(x => x.id === testState.set);
+      const mainObj = DATA.mains.find(x => x.id === testState.main);
+      const appObj = DATA.apps.find(x => x.id === testState.app);
+      const desObj = DATA.desserts.find(x => x.id === testState.dessert);
+      const drkObj = DATA.drinks.find(x => x.id === testState.drink);
+      sub += setObj.price + mainObj.price + appObj.price + desObj.price + drkObj.price;
+
+      let hasKuromi = Boolean(desObj.isKuromi || drkObj.isKuromi);
+      let cards = (desObj.isKuromi ? 1 : 0) + (drkObj.isKuromi ? 1 : 0);
+
+      for (const s of DATA.singles) {
+        const q = testState.singles[s.id] || 0;
+        sub += s.price * q;
+      }
+      for (const m of DATA.merches) {
+        const q = testState.merches[m.id] || 0;
+        if (q > 0) hasKuromi = true;
+        sub += m.price * q;
+      }
+      const svc = Math.round(sub * 0.1);
+      const total = sub + svc;
+      return { sub, svc, total, hasKuromi, cards };
+    }
+
+    function cloneState(s) {
+      return {
+        set: s.set,
+        main: s.main,
+        app: s.app,
+        dessert: s.dessert,
+        drink: s.drink,
+        singles: { ...s.singles },
+        merches: { ...s.merches }
+      };
+    }
+
+    function wouldExceed(testState) {
+      if (!document.getElementById('strictCap').checked) return false;
+      return calcWith(testState).total > MAX_BUDGET;
+    }
+
+    function selectRadio(key, id) {
+      const next = cloneState(state);
+      next[key] = id;
+      if (wouldExceed(next)) return;
+      state = next;
+      render();
+    }
+
+    function changeQty(group, id, delta) {
+      const next = cloneState(state);
+      const cur = next[group][id] || 0;
+      const val = Math.max(0, cur + delta);
+      if (val === 0) delete next[group][id];
+      else next[group][id] = val;
+      if (delta > 0 && wouldExceed(next)) return;
+      state = next;
+      render();
+    }
+
+    function applyPreset(idx) {
+      state = cloneState(PRESETS[idx].state);
+      render();
+    }
+
+    function randomCombo(wantKuromi) {
+      const valid = [];
+      for (const m of DATA.mains) {
+        for (const a of DATA.apps) {
+          for (const d of DATA.desserts) {
+            for (const dr of DATA.drinks) {
+              const singleOpts = [ {}, { s_side: 1 }, { s_rice: 1 }, { s_tako: 1 } ];
+              const merchOpts = wantKuromi ? [ {}, { m_cup: 1 }, { m_bag_p: 1 }, { m_bag_pk: 1 } ] : [ {} ];
+              for (const s of singleOpts) {
+                for (const me of merchOpts) {
+                  const candidate = { set: state.set, main: m.id, app: a.id, dessert: d.id, drink: dr.id, singles: s, merches: me };
+                  const c = calcWith(candidate);
+                  if (c.total >= MIN_BUDGET && c.total <= MAX_BUDGET && c.hasKuromi === wantKuromi) {
+                    valid.push(candidate);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if (valid.length > 0) {
+        state = cloneState(valid[Math.floor(Math.random() * valid.length)]);
+        render();
+        showToast(wantKuromi ? '已隨機配出「含庫洛米」千元組合！' : '已隨機配出「不含庫洛米」千元組合！');
+      }
+    }
+
+    function resetAll() {
+      state = { set: 'set_regular', main: 'main_base', app: 'app_base', dessert: 'des_base', drink: 'drk_base', singles: {}, merches: {} };
+      render();
+    }
+
+    function renderRadioGroup(containerId, items, stateKey) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => {
+        const isSelected = state[stateKey] === item.id;
+        const test = cloneState(state);
+        test[stateKey] = item.id;
+        const testCalc = calcWith(test);
+        const disabled = !isSelected && wouldExceed(test);
+        const priceLabel = stateKey === 'set' ? `${item.price} 元` : (item.price === 0 ? '免加價' : `+${item.price} 元`);
+        const tags = [
+          item.isKuromi ? '<span class="tag tag-kuromi">😈 庫洛米</span>' : '',
+          item.isNew ? '<span class="tag tag-new">NEW</span>' : '',
+          disabled ? `<span class="tag tag-over">選此項會變 ${testCalc.total} 元</span>` : ''
+        ].join('');
+
+        return `
+          <button type="button"
+            class="option ${isSelected ? 'selected' : ''} ${item.isKuromi ? 'kuromi-item' : ''} ${disabled ? 'disabled' : ''}"
+            ${disabled ? 'disabled' : ''}
+            onclick="selectRadio('${stateKey}', '${item.id}')">
+            <div>
+              <div class="option-top">
+                <span class="option-name">${item.name}</span>
+                <span class="option-price">${priceLabel}</span>
+              </div>
+              <div style="margin-top:4px;">${tags}</div>
+            </div>
+            <div class="option-desc">${item.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQtyGroup(containerId, items, groupKey) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => {
+        const qty = state[groupKey][item.id] || 0;
+        const testPlus = cloneState(state);
+        testPlus[groupKey][item.id] = qty + 1;
+        const plusCalc = calcWith(testPlus);
+        const plusDisabled = wouldExceed(testPlus);
+
+        return `
+          <div class="option ${qty > 0 ? 'selected' : ''} ${item.isKuromi ? 'kuromi-item' : ''}" style="cursor:default;">
+            <div>
+              <div class="option-top">
+                <span class="option-name">${item.name}</span>
+                <span class="option-price">+${item.price} 元</span>
+              </div>
+              <div style="margin-top:4px;">
+                ${item.isKuromi ? '<span class="tag tag-kuromi">😈 庫洛米</span>' : ''}
+                ${plusDisabled ? `<span class="tag tag-over">再加會變 ${plusCalc.total} 元</span>` : ''}
+              </div>
+              <div class="option-desc" style="margin-top:4px;">${item.desc}</div>
+            </div>
+            <div class="qty-row">
+              <span style="font-size:0.78rem;color:var(--muted);">數量</span>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" ${qty === 0 ? 'disabled' : ''} onclick="changeQty('${groupKey}', '${item.id}', -1)">−</button>
+                <span class="qty-val">${qty}</span>
+                <button type="button" class="qty-btn" ${plusDisabled ? 'disabled' : ''} onclick="changeQty('${groupKey}', '${item.id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPresets() {
+      const el = document.getElementById('presetsBar');
+      el.innerHTML = PRESETS.map((p, i) => `
+        <button type="button" class="btn ${p.kuromi ? 'kuromi' : ''}" onclick="applyPreset(${i})">${p.label}</button>
+      `).join('') + `
+        <button type="button" class="btn kuromi" onclick="randomCombo(true)">🎲 隨機配（含庫洛米）</button>
+        <button type="button" class="btn" onclick="randomCombo(false)">🎲 隨機配（不含庫洛米）</button>
+      `;
+    }
+
+    function buildSummaryItems() {
+      const rows = [];
+      const setObj = DATA.sets.find(x => x.id === state.set);
+      const mainObj = DATA.mains.find(x => x.id === state.main);
+      const appObj = DATA.apps.find(x => x.id === state.app);
+      const desObj = DATA.desserts.find(x => x.id === state.dessert);
+      const drkObj = DATA.drinks.find(x => x.id === state.drink);
+
+      rows.push({ name: setObj.name, price: setObj.price });
+      if (mainObj.price > 0) rows.push({ name: `主餐升級：${mainObj.name}`, price: mainObj.price });
+      if (appObj.price > 0) rows.push({ name: `前菜升級：${appObj.name}`, price: appObj.price });
+      if (desObj.price > 0) rows.push({ name: `甜點升級：${desObj.name}`, price: desObj.price });
+      if (drkObj.price > 0) rows.push({ name: `飲品升級：${drkObj.name}`, price: drkObj.price });
+
+      for (const s of DATA.singles) {
+        const q = state.singles[s.id] || 0;
+        if (q > 0) rows.push({ name: `${s.name} ×${q}`, price: s.price * q });
+      }
+      for (const m of DATA.merches) {
+        const q = state.merches[m.id] || 0;
+        if (q > 0) rows.push({ name: `周邊：${m.name} ×${q}`, price: m.price * q });
+      }
+      return rows;
+    }
+
+    function render() {
+      renderRadioGroup('setOptions', DATA.sets, 'set');
+      renderRadioGroup('mainOptions', DATA.mains, 'main');
+      renderRadioGroup('appOptions', DATA.apps, 'app');
+      renderRadioGroup('dessertOptions', DATA.desserts, 'dessert');
+      renderRadioGroup('drinkOptions', DATA.drinks, 'drink');
+      renderQtyGroup('singleOptions', DATA.singles, 'singles');
+      renderQtyGroup('merchOptions', DATA.merches, 'merches');
+
+      const { sub, svc, total, hasKuromi, cards } = calcWith(state);
+
+      // Kuromi pill
+      const pill = document.getElementById('kuromiStatusPill');
+      if (hasKuromi) {
+        pill.className = 'kuromi-pill yes';
+        pill.textContent = cards > 0 ? `😈 含庫洛米（贈 ${cards} 張主題透卡）` : '😈 含庫洛米（周邊加購）';
+      } else {
+        pill.className = 'kuromi-pill no';
+        pill.textContent = '🍽️ 不含庫洛米（一般和風組合）';
+      }
+
+      // Budget status
+      const statusBox = document.getElementById('budgetStatus');
+      const mobileStatus = document.getElementById('mobileStatus');
+      const meterFill = document.getElementById('meterFill');
+      const pct = Math.max(4, Math.min(100, ((total - 800) / 300) * 100));
+      meterFill.style.width = `${pct}%`;
+
+      if (total < MIN_BUDGET) {
+        statusBox.className = 'status-box status-low';
+        statusBox.textContent = `還差 ${MIN_BUDGET - total} 元進入 950～1,050 元達標區，再挑個升級或加購吧！`;
+        mobileStatus.textContent = `未達標（還差 ${MIN_BUDGET - total} 元）`;
+        meterFill.style.background = '#d97706';
+      } else if (total <= MAX_BUDGET) {
+        const diff = total - TARGET;
+        const diffText = diff === 0 ? '剛好 1,000 元！' : `距 1,000 元差 ${diff > 0 ? '+' : ''}${diff} 元`;
+        statusBox.className = 'status-box status-ok';
+        statusBox.textContent = `✓ 符合 950～1,050 元預算！（${diffText}）`;
+        mobileStatus.textContent = `✓ 達標（${diffText}）`;
+        meterFill.style.background = '#16a34a';
+      } else {
+        statusBox.className = 'status-box status-high';
+        statusBox.textContent = `⚠ 已超出 1,050 元上限 ${total - MAX_BUDGET} 元，請移除部分項目。`;
+        mobileStatus.textContent = `⚠ 超支 ${total - MAX_BUDGET} 元`;
+        meterFill.style.background = '#dc2626';
+      }
+
+      // Summary list
+      const rows = buildSummaryItems();
+      document.getElementById('summaryList').innerHTML = rows.map(r => `
+        <li><span>${r.name}</span><strong>${r.price} 元</strong></li>
+      `).join('');
+
+      document.getElementById('subtotalText').textContent = `${sub.toLocaleString()} 元`;
+      document.getElementById('serviceText').textContent = `${svc.toLocaleString()} 元`;
+      document.getElementById('totalText').textContent = `${total.toLocaleString()} 元`;
+      document.getElementById('mobileTotal').textContent = `${total.toLocaleString()} 元`;
+    }
+
+    function copyOrder() {
+      const { sub, svc, total, hasKuromi } = calcWith(state);
+      const name = document.getElementById('personName').value.trim();
+      const rows = buildSummaryItems();
+      const itemsText = rows.map(r => `${r.name}(${r.price})`).join(' ＋ ');
+      const tag = hasKuromi ? '含庫洛米' : '不含庫洛米';
+      const header = name ? `【陶板屋點餐｜${name}】` : '【陶板屋點餐】';
+      const text = `${header}（${tag}）\n${itemsText}\n小計 ${sub} 元 ＋ 10% 服務費 ${svc} 元 ＝ 總計 ${total} 元`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製點餐清單，可以直接貼給朋友！'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已複製點餐清單，可以直接貼給朋友！');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    renderPresets();
+    render();
+  </script>
+</body>
+</html>
